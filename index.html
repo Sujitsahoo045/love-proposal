@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Proposal 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:#fff0f5;
+    padding:15px;
+}
+
+/* Ripple from YES */
+.ripple{
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:radial-gradient(circle,#ff2e63 0%, transparent 70%);
+    border-radius:50%;
+    transform:scale(0);
+    animation:rippleAnim 1s ease-out forwards;
+    pointer-events:none;
+}
+
+@keyframes rippleAnim{
+    to{transform:scale(60);opacity:0;}
+}
+
+.card{
+    background:#fff;
+    padding:40px 25px;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    text-align:center;
+    width:100%;
+    max-width:420px;
+    position:relative;
+    animation: pop 0.6s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(0.7);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+h1{
+    margin-bottom:30px;
+    color:#ff2e63;
+    font-size:22px;
+}
+
+.buttons{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative;
+    height:80px;
+    width:100%;
+}
+
+button{
+    padding:12px 22px;
+    font-size:15px;
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    transition:0.3s;
+    position:relative;
+    z-index:2;
+}
+
+#yesBtn{
+    background:#ff2e63;
+    color:#fff;
+    box-shadow:0 5px 20px rgba(255,46,99,0.5);
+}
+
+#yesBtn:active{
+    transform:scale(0.95);
+}
+
+#noBtn{
+    background:#333;
+    color:#fff;
+    position:absolute;
+    left:60%;
+}
+
+.hidden{display:none}
+
+.messageCard{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:#fff;
+    padding:30px 20px;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    text-align:center;
+    width:90%;
+    max-width:350px;
+    transition:0.5s;
+    z-index:3;
+}
+
+.messageCard.show{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.hearts{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+.heart{
+    position:absolute;
+    color:#ff2e63;
+    bottom:-40px;
+    animation: floatUp 3.5s linear forwards;
+}
+
+@keyframes floatUp{
+    0%{transform:translateY(0) scale(1);opacity:1}
+    100%{transform:translateY(-110vh) scale(1.8);opacity:0}
+}
+
+/* Mobile tweaks */
+@media(max-width:480px){
+    h1{font-size:20px}
+    .buttons{height:90px}
+    button{font-size:14px;padding:10px 18px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="mainCard">
+    <h1>Do you love me? ❤️</h1>
+
+    <div class="buttons" id="btnArea">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 😢</button>
+    </div>
+</div>
+
+<div class="messageCard" id="messageCard">
+    <h2>💞 I knew it! 💞</h2>
+    <p>You just made my day 🥰<br>You are my everything ❤️✨</p>
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const messageCard = document.getElementById("messageCard");
+const mainCard = document.getElementById("mainCard");
+const hearts = document.getElementById("hearts");
+
+// Ultra escape (mobile + desktop)
+function moveNo(e){
+    const padding = 20;
+    const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+    const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+noBtn.addEventListener("mousemove", moveNo);
+noBtn.addEventListener("mousedown", (e)=>{e.preventDefault(); moveNo();});
+noBtn.addEventListener("touchstart", (e)=>{e.preventDefault(); moveNo();});
+
+// YES click
+yesBtn.addEventListener("click", ()=>{
+    const ripple = document.createElement("div");
+    ripple.classList.add("ripple");
+
+    const rect = yesBtn.getBoundingClientRect();
+    ripple.style.left = rect.left + rect.width/2 + "px";
+    ripple.style.top = rect.top + rect.height/2 + "px";
+
+    document.body.appendChild(ripple);
+
+    noBtn.classList.add("hidden");
+    mainCard.style.opacity = "0";
+    mainCard.style.transform = "scale(0.7)";
+
+    setTimeout(()=>{
+        mainCard.style.display = "none";
+        messageCard.classList.add("show");
+        startHearts();
+    },400);
+});
+
+function startHearts(){
+    setInterval(()=>{
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random()*100 + "%";
+        heart.style.fontSize = (Math.random()*20+16) + "px";
+        hearts.appendChild(heart);
+
+        setTimeout(()=>heart.remove(),3500);
+    },250);
+}
+</script>
+
+</body>
+</html>
